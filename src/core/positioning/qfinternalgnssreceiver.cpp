@@ -185,9 +185,9 @@ void QfInternalGnssReceiver::handlePositionUpdated( const QGeoPositionInfo &posi
       // GGA: \$GPGGA,time,lat,N/S,lon,E/W,quality,sats,HDOP,alt,M,geoid,M,*checksum
       const QString timeStr = pickedPositionInfo.timestamp().toString( "hhmmsszzz" );
       const QString latStr = QString::number( qAbs( pickedPositionInfo.coordinate().latitude() ), 'f', 7 );
-      const QString latHemi = pickedPositionInfo.coordinate().latitude() >= 0 ? 'N' : 'S';
+      const QChar latHemi = pickedPositionInfo.coordinate().latitude() >= 0 ? QChar( 'N' ) : QChar( 'S' );
       const QString lonStr = QString::number( qAbs( pickedPositionInfo.coordinate().longitude() ), 'f', 7 );
-      const QString lonHemi = pickedPositionInfo.coordinate().longitude() >= 0 ? 'E' : 'W';
+      const QChar lonHemi = pickedPositionInfo.coordinate().longitude() >= 0 ? QChar( 'E' ) : QChar( 'W' );
       const QString satsStr = QString::number( mSatellitesID.size() );
       const QString altStr = QString::number( pickedPositionInfo.coordinate().altitude(), 'f', 1 );
       const QString ggaBody = QString( "$GPGGA,%1,%2,%3,%4,%5,4,%6,0.90,%7,M,0.0,M" )
