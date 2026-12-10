@@ -132,8 +132,9 @@ function(create_executable)
                ${CMAKE_SOURCE_DIR}/src/gui/qml ${CMAKE_SOURCE_DIR}/src/app/qml)
 
     # Bundle the software RTK engine (librtkengine.so) into the APK
-    set_property(TARGET ${exe_TARGET} PROPERTY QT_ANDROID_EXTRA_LIBS
-                                               $<TARGET_FILE:rtkengine>)
+    # Use target_link_libraries instead of QT_ANDROID_EXTRA_LIBS generator expression
+    # (qt6_android_generate_deployment_settings evaluates properties at configure time)
+    target_link_libraries(${exe_TARGET} PRIVATE rtkengine)
 
     set(PROJECT_NAME ${exe_TARGET})
   else()
