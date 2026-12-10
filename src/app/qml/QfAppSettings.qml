@@ -1446,6 +1446,7 @@ Page {
                   clip: true
 
                   onClicked: {
+                    positioningNtripSettings.deviceIsInternal = positioningSettings.positioningDevice === '';
                     positioningNtripSettings.updateFromNtripSettings(QfPositioningUtils.createNtripSettings(positioningSettings.ntripSettings));
                     positioningNtripSettings.open();
                   }

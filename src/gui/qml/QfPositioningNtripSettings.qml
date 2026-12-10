@@ -17,6 +17,9 @@ QfPopup {
 
   signal apply
 
+  //! Set by the caller when the positioning device is the internal (phone) GNSS
+  property bool deviceIsInternal: false
+
   width: mainWindow.width - QfTheme.popupScreenEdgeHorizontalMargin * 2
   height: mainWindow.height - Math.max(QfTheme.popupScreenEdgeVerticalMargin * 2, mainWindow.sceneTopMargin * 2 + 4, mainWindow.sceneBottomMargin * 2 + 4)
   x: (mainWindow.width - width) / 2
@@ -105,6 +108,15 @@ QfPopup {
         Label {
           visible: ntripProviderComboBox.currentIndex === 2
           text: qsTr("China Mobile: port 8001 = CGCS2000, 8002 = WGS84. Mount point RTCM33_GRCEJ is the most precise one; use the host and credentials from your order message.")
+          font: QfTheme.tipFont
+          color: QfTheme.secondaryTextColor
+          wrapMode: Text.WordWrap
+          Layout.fillWidth: true
+        }
+
+        Label {
+          visible: popup.deviceIsInternal
+          text: qsTr("Internal device: NTRIP corrections are processed by the software RTK engine. Centimeter-level accuracy requires a phone GNSS chip with ADR (accumulated delta range) support; otherwise expect decimeter-to-meter level.")
           font: QfTheme.tipFont
           color: QfTheme.secondaryTextColor
           wrapMode: Text.WordWrap
