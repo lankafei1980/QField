@@ -24,7 +24,7 @@
 
 QfAbstractGnssReceiver::Capabilities QfInternalGnssReceiver::capabilities() const
 {
-  return QfAbstractGnssReceiver::NtripCorrection | QfAbstractGnssReceiver::Logging;
+  return QfAbstractGnssReceiver::Capabilities( QfAbstractGnssReceiver::NtripCorrection | QfAbstractGnssReceiver::Logging );
 }
 
 
@@ -191,7 +191,7 @@ void QfInternalGnssReceiver::handlePositionUpdated( const QGeoPositionInfo &posi
           .arg( 4 )  // quality: 4=RTK Fixed (approximate; engine will refine)
           .arg( static_cast<int>( mSatellitesID.size() ) )
           .arg( "0.9", 4, 'f', 2 )  // HDOP
-          .arg( pickedPositionInfo.coordinate().altitude(), 6, 'f', 1 )
+          .arg( pickedPositionInfo.coordinate().altitude(), 6, ' ','f', 1 )
           .arg( "M" )
           .arg( "0.0", 5, 'f', 1 )  // geoid separation (approximate)
           .arg( "M" );
