@@ -46,9 +46,7 @@ add_library(rtkengine SHARED
     ${RTKLIB_DIR}/rcv/binex.c
     ${RTKLIB_DIR}/rcv/rt17.c
     ${RTKLIB_DIR}/rcv/septentrio.c
-    ${RTKLIB_DIR}/rcv/swiftnav.c
     ${RTKLIB_DIR}/rcv/unicore.c
-    ${RTKLIB_DIR}/rcv/comnav.c
 )
 
 target_include_directories(rtkengine PRIVATE
