@@ -47,6 +47,7 @@ add_library(rtkengine SHARED
     ${RTKLIB_DIR}/rcv/rt17.c
     ${RTKLIB_DIR}/rcv/septentrio.c
     ${RTKLIB_DIR}/rcv/unicore.c
+    ${RTKLIB_DIR}/rcv/swiftnav.c
 )
 
 target_include_directories(rtkengine PRIVATE
@@ -55,6 +56,7 @@ target_include_directories(rtkengine PRIVATE
 )
 
 target_compile_definitions(rtkengine PRIVATE
+    DLL
     ENAGLO
     ENAGAL
     ENAQZS
