@@ -7545,6 +7545,10 @@ The features geometries will be combined into feature &apos;%1&apos;, which will
         <source>No recognizable field found in the pasted text.</source>
         <translation>没有从粘贴内容里识别到可用字段。</translation>
     </message>
+    <message>
+        <source>Internal device: NTRIP corrections are processed by the software RTK engine. Centimeter-level accuracy requires a phone GNSS chip with ADR (accumulated delta range) support; otherwise expect decimeter-to-meter level.</source>
+        <translation>内部设备：NTRIP 改正数由软件 RTK 引擎处理。厘米级精度需要手机 GNSS 芯片支持 ADR（累积距离变化率）；否则预计分米到米级精度。</translation>
+    </message>
 </context>
 <context>
     <name>QfPositioningPreciseView</name>
