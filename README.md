@@ -78,3 +78,30 @@ SHA-256 hash of signing certificate:
 Use the following command to verify the hash of the signing certificate:
 
 ```apksigner verify --print-certs [filename.apk] | grep "5a7dd946a4b700c081a5bd375dbc8f0d11aa89d53832567ce5b8a92088e0e898"```
+
+## RTK 外业助手（白标定制版）
+
+本仓库是 [QField](https://github.com/opengisch/QField) v4.3.8 的白标定制版，应用名「RTK 外业助手」，包名 `cn.zpyzs.rtkapp`。
+
+### 定制改动
+
+| 类别 | 说明 |
+|---|---|
+| 中文化 | 界面简体中文（`i18n/qfield_zh.ts`），千寻/移动 NTRIP 预设 |
+| NTRIP 客户端 | 内置 NTRIP 1/2 客户端，支持千寻 FindCM、中国移动 CORS、自定义账号；断线自动重连（5/10/20/40/60 秒退避） |
+| 串口/蓝牙适配 | SparkFun RTK Facet/Express/Surveyor（经典蓝牙 SPP + BLE Nordic UART）；RTCM 回写接收机 |
+| **内部设备 RTK** | **手机自带 GPS 软件 RTK 解算（RTKLIB demo5 b34L）**：任意 NTRIP 账号，GGA 上行，状态卡质量映射，采集质控复用 |
+| 品牌化 | 应用名/图标/包名/启动页 |
+| 在线底图 | NEWGIS 天地图/吉林一号/谷歌影像（服务端开关控制） |
+
+### 构建
+
+- 唯一构建方式：GitHub Actions（`lankafei1980/QField` fork，`.github/workflows/rtk-apk.yml`）
+- 本机 aarch64 无法编译（Qt for Android + vcpkg QGIS 只有 x86_64 主机工具）
+- 产物：`rtkapp-arm64` artifact（debug APK）+ Release `latest-cn`
+
+### 文档
+
+- 使用手册：[`docs/zh/rtk-quickstart.md`](docs/zh/rtk-quickstart.md)
+- 验收清单：[`docs/zh/acceptance-checklist.md`](docs/zh/acceptance-checklist.md)
+- 开发手册：[`BUILD.md`](BUILD.md)
