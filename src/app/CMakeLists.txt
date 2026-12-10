@@ -131,6 +131,10 @@ function(create_executable)
       PROPERTY QT_QML_ROOT_PATH ${CMAKE_SOURCE_DIR}/src/core/qml
                ${CMAKE_SOURCE_DIR}/src/gui/qml ${CMAKE_SOURCE_DIR}/src/app/qml)
 
+    # Bundle the software RTK engine (librtkengine.so) into the APK
+    set_property(TARGET ${exe_TARGET} PROPERTY QT_ANDROID_EXTRA_LIBS
+                                               $<TARGET_FILE:rtkengine>)
+
     set(PROJECT_NAME ${exe_TARGET})
   else()
     add_executable(${exe_TARGET} ${exe_EXTRA_ARGS} ${QFIELD_SOURCES})

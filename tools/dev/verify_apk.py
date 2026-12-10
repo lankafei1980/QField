@@ -69,6 +69,13 @@ def main(path):
 
         version = re.search(rb"versionName", payload)
         print(f"\nversionName token present: {bool(version)}")
+
+        # Check for the software RTK engine native library
+        rtkengine_libs = [n for n in libs if "librtkengine.so" in n]
+        print(f"\nrtkengine native libs: {', '.join(rtkengine_libs) if rtkengine_libs else 'MISSING'}")
+        if not rtkengine_libs:
+            missing += 1
+
         print(f"\n{'OK' if missing == 0 else f'MISSING {missing} marker(s)'}")
         return 0 if missing == 0 else 1
 
