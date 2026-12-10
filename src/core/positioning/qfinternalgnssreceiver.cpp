@@ -19,7 +19,7 @@
 
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
-#include <QNativeInterface>
+#include <QtCore/private/qandroidextras_p.h>
 #endif
 
 QfAbstractGnssReceiver::Capabilities QfInternalGnssReceiver::capabilities() const
