@@ -17,6 +17,16 @@
 #include "qfinternalgnssreceiver.h"
 #include "qfpositioningsource.h"
 
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QNativeInterface>
+#endif
+
+QfAbstractGnssReceiver::Capabilities QfInternalGnssReceiver::capabilities() const
+{
+  return QfAbstractGnssReceiver::NtripCorrection | QfAbstractGnssReceiver::Logging;
+}
+
 
 QfInternalGnssReceiver::QfInternalGnssReceiver( QObject *parent )
   : QfAbstractGnssReceiver( parent )
@@ -168,6 +178,25 @@ void QfInternalGnssReceiver::handlePositionUpdated( const QGeoPositionInfo &posi
                                                               magneticVariation,
                                                               0, mGeoPositionSource->sourceName() );
     emit lastGnssPositionInformationChanged( mLastGnssPositionInformation );
+
+    // Emit GGA for NTRIP forwarding (VRS/RTCMAVRSX mountpoints need GGA uplink)
+    if ( pickedPositionInfo.coordinate().isValid() )
+    {
+      const QString gga = QString( "$GPGGA,%1,%2,%3,%4,%5,%6,%7,%8,%9" )
+          .arg( pickedPositionInfo.timestamp().toString( "hhmmsszzz" ) )
+          .arg( pickedPositionInfo.coordinate().latitude(), 10, 'f', 7, '0' )
+          .arg( pickedPositionInfo.coordinate().latitude() >= 0 ? 'N' : 'S' )
+          .arg( pickedPositionInfo.coordinate().longitude(), 11, 'f', 7, '0' )
+          .arg( pickedPositionInfo.coordinate().longitude() >= 0 ? 'E' : 'W' )
+          .arg( 4 )  // quality: 4=RTK Fixed (approximate; engine will refine)
+          .arg( static_cast<int>( mSatellitesID.size() ) )
+          .arg( "0.9", 4, 'f', 2 )  // HDOP
+          .arg( pickedPositionInfo.coordinate().altitude(), 6, 'f', 1 )
+          .arg( "M" )
+          .arg( "0.0", 5, 'f', 1 )  // geoid separation (approximate)
+          .arg( "M" );
+      emit nmeaSentenceReceived( gga );
+    }
   }
 }
 
@@ -231,6 +260,21 @@ void QfInternalGnssReceiver::handleSatellitesInViewUpdated( const QList<QGeoSate
     satelliteInfo.inUse = mSatellitesID.contains( satellite.satelliteIdentifier() );
     mSatellitesInfo << satelliteInfo;
   }
+}
+
+void QfInternalGnssReceiver::onCorrectionDataReceived( const QByteArray &data )
+{
+#ifdef Q_OS_ANDROID
+  // Feed RTCM corrections to the software RTK engine via JNI
+  {
+    jint ret = QJniObject::callStaticMethod<jint>( "cn/zpyzs/rtkapp/RtkEngineNative", "inputRtcm", "([BI)I",
+        data.constData(), static_cast<jint>( data.size() ) );
+    Q_UNUSED( ret );
+  }
+#else
+  // Non-Android: log and ignore (no software RTK engine)
+  Q_UNUSED( data );
+#endif
 }
 
 void QfInternalGnssReceiver::handleError( QGeoPositionInfoSource::Error positioningError )

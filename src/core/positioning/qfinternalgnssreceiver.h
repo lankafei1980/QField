@@ -19,6 +19,7 @@
 #include "qfabstractgnssreceiver.h"
 #include "qfgnsspositioninformation.h"
 
+#include <QByteArray>
 #include <QGeoPositionInfoSource>
 #include <QGeoSatelliteInfoSource>
 #include <QObject>
@@ -34,6 +35,11 @@ class QfInternalGnssReceiver : public QfAbstractGnssReceiver
     explicit QfInternalGnssReceiver( QObject *parent = nullptr );
     ~QfInternalGnssReceiver();
 
+    QfAbstractGnssReceiver::Capabilities capabilities() const override;
+
+  signals:
+    void nmeaSentenceReceived( const QString &sentence );
+
   private slots:
 
     void handlePositionUpdated( const QGeoPositionInfo &positionInfo );
@@ -42,6 +48,9 @@ class QfInternalGnssReceiver : public QfAbstractGnssReceiver
     void handleSatellitesInUseUpdated( const QList<QGeoSatelliteInfo> &satellites );
     void handleSatellitesInViewUpdated( const QList<QGeoSatelliteInfo> &satellites );
     void handleSatelliteError( QGeoSatelliteInfoSource::Error satelliteError );
+
+  public slots:
+    void onCorrectionDataReceived( const QByteArray &data ) override;
 
   private:
     void handleConnectDevice() override;

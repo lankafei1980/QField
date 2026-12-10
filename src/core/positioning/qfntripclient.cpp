@@ -15,6 +15,7 @@
  ***************************************************************************/
 
 #include "qfabstractgnssreceiver.h"
+#include "qfinternalgnssreceiver.h"
 #include "qfnmeagnssreceiver.h"
 #include "qfntripclient.h"
 
@@ -50,6 +51,10 @@ void QfNtripClient::start( const QfNtripSettings &ntripSettings, QfAbstractGnssR
     {
       disconnect( nmeaReceiver, &QfNmeaGnssReceiver::nmeaSentenceReceived, this, &QfNtripClient::nmeaSentenceReceived );
     }
+    else if ( const QfInternalGnssReceiver *internalReceiver = dynamic_cast<const QfInternalGnssReceiver *>( mReceiver.get() ) )
+    {
+      disconnect( internalReceiver, &QfInternalGnssReceiver::nmeaSentenceReceived, this, &QfNtripClient::nmeaSentenceReceived );
+    }
   }
 
   mReceiver = receiver;
@@ -63,6 +68,10 @@ void QfNtripClient::start( const QfNtripSettings &ntripSettings, QfAbstractGnssR
       if ( const QfNmeaGnssReceiver *nmeaReceiver = dynamic_cast<const QfNmeaGnssReceiver *>( mReceiver.get() ) )
       {
         connect( nmeaReceiver, &QfNmeaGnssReceiver::nmeaSentenceReceived, this, &QfNtripClient::nmeaSentenceReceived );
+      }
+      else if ( const QfInternalGnssReceiver *internalReceiver = dynamic_cast<const QfInternalGnssReceiver *>( mReceiver.get() ) )
+      {
+        connect( internalReceiver, &QfInternalGnssReceiver::nmeaSentenceReceived, this, &QfNtripClient::nmeaSentenceReceived );
       }
     }
   }
