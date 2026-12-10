@@ -182,19 +182,22 @@ void QfInternalGnssReceiver::handlePositionUpdated( const QGeoPositionInfo &posi
     // Emit GGA for NTRIP forwarding (VRS/RTCMAVRSX mountpoints need GGA uplink)
     if ( pickedPositionInfo.coordinate().isValid() )
     {
-      const QString gga = QString( "$GPGGA,%1,%2,%3,%4,%5,%6,%7,%8,%9" )
-          .arg( pickedPositionInfo.timestamp().toString( "hhmmsszzz" ) )
-          .arg( pickedPositionInfo.coordinate().latitude(), 10, 'f', 7, '0' )
-          .arg( pickedPositionInfo.coordinate().latitude() >= 0 ? 'N' : 'S' )
-          .arg( pickedPositionInfo.coordinate().longitude(), 11, 'f', 7, '0' )
-          .arg( pickedPositionInfo.coordinate().longitude() >= 0 ? 'E' : 'W' )
-          .arg( 4 )  // quality: 4=RTK Fixed (approximate; engine will refine)
-          .arg( static_cast<int>( mSatellitesID.size() ) )
-          .arg( "0.9", 4, 'f', 2 )  // HDOP
-          .arg( QString::number( pickedPositionInfo.coordinate().altitude(), 'f', 1 ) )
-          .arg( "M" )
-          .arg( "0.0", 5, 'f', 1 )  // geoid separation (approximate)
-          .arg( "M" );
+      // GGA: \$GPGGA,time,lat,N/S,lon,E/W,quality,sats,HDOP,alt,M,geoid,M,*checksum
+      const QString timeStr = pickedPositionInfo.timestamp().toString( "hhmmsszzz" );
+      const QString latStr = QString::number( qAbs( pickedPositionInfo.coordinate().latitude() ), 'f', 7 );
+      const QString latHemi = pickedPositionInfo.coordinate().latitude() >= 0 ? 'N' : 'S';
+      const QString lonStr = QString::number( qAbs( pickedPositionInfo.coordinate().longitude() ), 'f', 7 );
+      const QString lonHemi = pickedPositionInfo.coordinate().longitude() >= 0 ? 'E' : 'W';
+      const QString satsStr = QString::number( mSatellitesID.size() );
+      const QString altStr = QString::number( pickedPositionInfo.coordinate().altitude(), 'f', 1 );
+      const QString ggaBody = QString( "$GPGGA,%1,%2,%3,%4,%5,4,%6,0.90,%7,M,0.0,M" )
+          .arg( timeStr, latStr ).arg( latHemi ).arg( lonStr ).arg( lonHemi )
+          .arg( satsStr ).arg( altStr );
+      // NMEA checksum: XOR of all bytes between \$ and *
+      uint checksum = 0;
+      for ( int i = 1; i < ggaBody.size(); ++i )
+        checksum ^= static_cast<uint>( ggaBody.at( i ).unicode() );
+      const QString gga = ggaBody + QString( "*%1" ).arg( checksum, 2, 16, QChar( '0' ) ).toUpper();
       emit nmeaSentenceReceived( gga );
     }
   }
