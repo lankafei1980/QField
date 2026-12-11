@@ -1187,7 +1187,7 @@ Page {
 
       Item {
         id: positioningPage
-        property bool ntripVisible: positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection
+        property bool ntripVisible: (positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection) || positioningSettings.positioningDevice === ''
 
         Flickable {
           topMargin: 5
@@ -1201,6 +1201,21 @@ Page {
             id: positioningGrid
             width: swipeView.width
             spacing: 10
+
+            // TEMP DIAGNOSTIC - remove after root cause confirmed
+            Label {
+              Layout.fillWidth: true
+              Layout.leftMargin: 20
+              Layout.rightMargin: 20
+              Layout.topMargin: 5
+              text: "capabilities=" + positionSource.deviceCapabilities
+                    + " ntripVisible=" + positioningPage.ntripVisible
+                    + " device='" + positioningSettings.positioningDevice + "'"
+                    + " name='" + positioningSettings.positioningDeviceName + "'"
+              font: QfTheme.tipFont
+              color: QfTheme.warningColor
+              wrapMode: Text.WordWrap
+            }
 
             GridLayout {
               Layout.fillWidth: true
@@ -2381,24 +2396,6 @@ Page {
               Layout.fillHeight: true
               Layout.minimumHeight: mainWindow.sceneBottomMargin + 20
             }
-          }
-        }
-
-        Component.onCompleted: {
-          // Force re-evaluation of ntripVisible after page load
-          // This handles the timing issue where deviceChanged is emitted before QML binding is established
-          Qt.callLater(function() {
-            positioningPage.ntripVisible = positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection;
-          });
-        }
-
-        Timer {
-          id: ntripVisibilityTimer
-          interval: 500
-          running: swipeView.currentIndex === 1
-          repeat: false
-          onTriggered: {
-            positioningPage.ntripVisible = positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection;
           }
         }
       }
