@@ -7438,6 +7438,18 @@ The features geometries will be combined into feature &apos;%1&apos;, which will
         <translation>NTRIP设置</translation>
     </message>
     <message>
+        <source>Connection test</source>
+        <translation>连接测试</translation>
+    </message>
+    <message>
+        <source>Connection timed out</source>
+        <translation>连接超时</translation>
+    </message>
+    <message>
+        <source>Connection successful (%1 mount points)</source>
+        <translation>连接成功（%1 个挂载点）</translation>
+    </message>
+    <message>
         <source>Host</source>
         <translation>主机</translation>
     </message>

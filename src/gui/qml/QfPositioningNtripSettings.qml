@@ -417,6 +417,45 @@ QfPopup {
           Layout.leftMargin: 10
         }
 
+        // Connection test button
+        QfButton {
+          id: ntripConnectionTestButton
+          Layout.fillWidth: true
+          Layout.preferredWidth: 0
+          text: qsTr("Connection test")
+          enabled: ntripHostTextField.text !== "" && ntripPortTextField.text !== ""
+          visible: ntripHostTextField.text !== "" && ntripPortTextField.text !== ""
+
+          onClicked: {
+            ntripConnectionTestFeedback.text = ''
+            ntripConnectionTestFeedback.color = QfTheme.secondaryTextColor
+            ntripConnectionTestRunningTimer.start()
+            ntripSourceTableFetcher.fetch(QfPositioningUtils.createNtripSettings(createSettingsMap()))
+          }
+        }
+
+        Label {
+          id: ntripConnectionTestFeedback
+          visible: text !== ""
+          font: QfTheme.tipFont
+          wrapMode: Text.WordWrap
+          Layout.fillWidth: true
+          Layout.preferredWidth: 0
+          Layout.leftMargin: 10
+          color: QfTheme.secondaryTextColor
+        }
+
+        // Timer to show connection success/failure feedback
+        Timer {
+          id: ntripConnectionTestRunningTimer
+          interval: 10000
+          repeat: false
+          onTriggered: {
+            ntripConnectionTestFeedback.text = qsTr("Connection timed out")
+            ntripConnectionTestFeedback.color = QfTheme.errorColor
+          }
+        }
+
         RowLayout {
           Layout.fillWidth: true
 
@@ -446,6 +485,12 @@ QfPopup {
     id: ntripSourceTableFetcher
 
     onMountPointsChanged: {
+      // Connection test success feedback
+      if (ntripConnectionTestRunningTimer.running) {
+        ntripConnectionTestRunningTimer.stop();
+        ntripConnectionTestFeedback.text = qsTr("Connection successful (%1 mount points)").arg(mountPoints.length);
+        ntripConnectionTestFeedback.color = QfTheme.positionColor;
+      }
       // Preserve edited mountpoint text after model update
       const previousMountPoint = ntripMountPointComboBox.editText;
       let mps = [...mountPoints];
@@ -475,6 +520,9 @@ QfPopup {
 
     onFetchError: function (message) {
       refreshNtripMountPointsFeedback.text = message;
+      ntripConnectionTestFeedback.text = message;
+      ntripConnectionTestFeedback.color = QfTheme.errorColor;
+      ntripConnectionTestRunningTimer.stop();
     }
   }
 
