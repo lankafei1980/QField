@@ -1186,6 +1186,9 @@ Page {
       }
 
       Item {
+        id: positioningPage
+        property bool ntripVisible: positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection
+
         Flickable {
           topMargin: 5
           ScrollBar.vertical: QfScrollBar {}
@@ -1419,7 +1422,7 @@ Page {
               RowLayout {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
-                visible: positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection
+                visible: positioningPage.ntripVisible
 
                 Label {
                   text: qsTr("Enable NTRIP corrections")
@@ -1483,7 +1486,7 @@ Page {
                 columns: 2
                 columnSpacing: 2
                 rowSpacing: 2
-                visible: positioningSettings.enableNtrip && positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection
+                visible: positioningSettings.enableNtrip && positioningPage.ntripVisible
 
                 Label {
                   Layout.fillWidth: true
@@ -2378,6 +2381,24 @@ Page {
               Layout.fillHeight: true
               Layout.minimumHeight: mainWindow.sceneBottomMargin + 20
             }
+          }
+        }
+
+        Component.onCompleted: {
+          // Force re-evaluation of ntripVisible after page load
+          // This handles the timing issue where deviceChanged is emitted before QML binding is established
+          Qt.callLater(function() {
+            positioningPage.ntripVisible = positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection;
+          });
+        }
+
+        Timer {
+          id: ntripVisibilityTimer
+          interval: 500
+          running: swipeView.currentIndex === 1
+          repeat: false
+          onTriggered: {
+            positioningPage.ntripVisible = positionSource.deviceCapabilities & QfAbstractGnssReceiver.NtripCorrection;
           }
         }
       }
