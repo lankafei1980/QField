@@ -128,6 +128,7 @@ void QfPositioning::setupSource()
       }
     } );
   }
+  emit deviceChanged();
 }
 
 bool QfPositioning::isSourceAvailable() const
