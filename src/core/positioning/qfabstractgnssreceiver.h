@@ -38,6 +38,7 @@ class QfAbstractGnssReceiver : public QObject
     };
     Q_DECLARE_FLAGS( Capabilities, Capability )
     Q_FLAGS( Capabilities )
+    Q_ENUMS( Capability )
 
     explicit QfAbstractGnssReceiver( QObject *parent = nullptr );
     virtual ~QfAbstractGnssReceiver() = default;
