@@ -1202,21 +1202,6 @@ Page {
             width: swipeView.width
             spacing: 10
 
-            // TEMP DIAGNOSTIC - remove after root cause confirmed
-            Label {
-              Layout.fillWidth: true
-              Layout.leftMargin: 20
-              Layout.rightMargin: 20
-              Layout.topMargin: 5
-              text: "capabilities=" + positionSource.deviceCapabilities
-                    + " ntripVisible=" + positioningPage.ntripVisible
-                    + " device='" + positioningSettings.positioningDevice + "'"
-                    + " name='" + positioningSettings.positioningDeviceName + "'"
-              font: QfTheme.tipFont
-              color: QfTheme.warningColor
-              wrapMode: Text.WordWrap
-            }
-
             GridLayout {
               Layout.fillWidth: true
               Layout.leftMargin: 20

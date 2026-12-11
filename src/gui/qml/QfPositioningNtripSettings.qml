@@ -20,7 +20,8 @@ QfPopup {
   //! Set by the caller when the positioning device is the internal (phone) GNSS
   property bool deviceIsInternal: false
 
-  width: mainWindow.width - QfTheme.popupScreenEdgeHorizontalMargin * 2
+  readonly property int contentMargin: 5
+  width: Math.min(mainWindow.width - QfTheme.popupScreenEdgeHorizontalMargin * 2, 600)
   height: mainWindow.height - Math.max(QfTheme.popupScreenEdgeVerticalMargin * 2, mainWindow.sceneTopMargin * 2 + 4, mainWindow.sceneBottomMargin * 2 + 4)
   x: (mainWindow.width - width) / 2
   y: (mainWindow.height - height) / 2
@@ -33,9 +34,8 @@ QfPopup {
 
   Page {
     id: page
-    width: parent.width
-    height: parent.height
-    padding: 5
+    anchors.fill: parent
+    padding: popup.contentMargin
     header: QfPageHeader {
       id: pageHeader
       title: qsTr("NTRIP Settings")
@@ -49,23 +49,20 @@ QfPopup {
       }
     }
 
-    ScrollView {
-      topPadding: 0
-      leftPadding: 5
-      rightPadding: 5
-      bottomPadding: 0
-      ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-      ScrollBar.vertical: QfScrollBar {}
-      contentWidth: settingsLayout.childrenRect.width
-      contentHeight: settingsLayout.childrenRect.height
-      width: parent.width
-      height: parent.height
+    Flickable {
+      id: ntripScroll
+      anchors.fill: parent
       clip: true
+      contentWidth: width
+      contentHeight: settingsLayout.height
+
+      ScrollBar.vertical: QfScrollBar {}
 
       ColumnLayout {
         id: settingsLayout
         spacing: 10
-        width: page.width - 20
+        width: ntripScroll.width
+        height: implicitHeight
 
         Label {
           text: qsTr("Service provider")
@@ -103,6 +100,7 @@ QfPopup {
           color: QfTheme.secondaryTextColor
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
         }
 
         Label {
@@ -112,6 +110,7 @@ QfPopup {
           color: QfTheme.secondaryTextColor
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
         }
 
         Label {
@@ -121,10 +120,12 @@ QfPopup {
           color: QfTheme.secondaryTextColor
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
         }
 
         Label {
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
           text: qsTr("Paste the account message from your CORS provider and everything below is filled in automatically.")
           font: QfTheme.tipFont
           color: QfTheme.secondaryTextColor
@@ -134,6 +135,7 @@ QfPopup {
         TextArea {
           id: pasteArea
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
           Layout.preferredHeight: 84
           font: QfTheme.defaultFont
           color: QfTheme.mainTextColor
@@ -157,6 +159,8 @@ QfPopup {
         }
 
         GridLayout {
+          Layout.fillWidth: true
+          Layout.preferredWidth: 0
           columns: 2
           columnSpacing: 5
           rowSpacing: 10
@@ -180,6 +184,7 @@ QfPopup {
           QfTextField {
             id: ntripHostTextField
             Layout.fillWidth: true
+            Layout.preferredWidth: 0
             font: QfTheme.defaultFont
             inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | Qt.ImhPreferLowercase
           }
@@ -187,6 +192,8 @@ QfPopup {
           QfTextField {
             id: ntripPortTextField
             Layout.preferredWidth: 100
+            Layout.minimumWidth: 64
+            Layout.maximumWidth: 140
             font: QfTheme.defaultFont
             inputMethodHints: Qt.ImhFormattedNumbersOnly | Qt.ImhNoPredictiveText
           }
@@ -376,6 +383,7 @@ QfPopup {
           color: QfTheme.secondaryTextColor
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
           Layout.leftMargin: 10
           text: {
             const mountPoint = ntripMountPointComboBox.editText;
@@ -405,6 +413,7 @@ QfPopup {
           color: QfTheme.errorColor
           wrapMode: Text.WordWrap
           Layout.fillWidth: true
+          Layout.preferredWidth: 0
           Layout.leftMargin: 10
         }
 
