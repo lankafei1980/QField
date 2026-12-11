@@ -128,7 +128,12 @@ void QfPositioning::setupSource()
       }
     } );
   }
-  emit deviceChanged();
+
+  // Delay deviceChanged emission to ensure replica is fully initialized
+  // The replica may not be initialized immediately after waitForSource()
+  QTimer::singleShot( 100, this, [this]() {
+    emit deviceChanged();
+  } );
 }
 
 bool QfPositioning::isSourceAvailable() const
